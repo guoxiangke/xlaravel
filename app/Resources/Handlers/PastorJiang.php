@@ -19,20 +19,26 @@ class PastorJiang
     {
         if ($keyword == 900) {
             $who = '@jiangyongliu';
-            $baseUrl = config('x-resources.r2_pub_domain').'/youtube_channels/latest_update';
+            $url = config('x-resources.r2_pub_domain')."/{$who}/streams.json";
 
-            return $this->fetchVideoData($baseUrl, $who, 'streams', $keyword);
+            return $this->fetchVideoData($url, $who, $keyword);
         }
 
         return null;
     }
 
-    private function fetchVideoData($baseUrl, $who, $type, $keywordId): ?ResourceResponse
+    private function fetchVideoData(string $url, string $who, string $keywordId): ?ResourceResponse
     {
         try {
-            $url = "{$baseUrl}/{$who}_{$type}.json";
+            $json = collect(Http::get($url)->json('entries', []))
+                ->filter(fn (array $entry): bool => ! empty($entry['id']))
+                ->sortByDesc(fn (array $entry): int => (int) ($entry['timestamp'] ?? 0))
+                ->first();
 
-            $json = Http::get($url)->json();
+            if (! $json) {
+                return null;
+            }
+
             $vid = $json['id'];
 
             $audioData = $this->buildMediaData('music', $who, $vid, $json, $keywordId, 'audio');

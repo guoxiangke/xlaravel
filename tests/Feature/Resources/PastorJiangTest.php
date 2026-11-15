@@ -10,11 +10,11 @@ beforeEach(function () {
 
 it('resolves keyword 900 to audio music with a two-text video guide addition', function () {
     Http::fake([
-        '*youtube_channels/latest_update*' => Http::response([
+        '*@jiangyongliu/streams.json' => Http::response(['entries' => [[
             'id' => 'vidABC',
             'title' => '最新直播',
             'thumbnails' => [['url' => 'img-low'], ['url' => 'img-high']],
-        ]),
+        ]]]),
     ]);
 
     $expectedAudio = config('x-resources.r2_share_audio').'/@jiangyongliu/vidABC.m4a';
@@ -41,11 +41,11 @@ it('resolves keyword 900 to audio music with a two-text video guide addition', f
 
 it('includes the 真爱聆听 mini-program guidance in the second text', function () {
     Http::fake([
-        '*youtube_channels/latest_update*' => Http::response([
+        '*@jiangyongliu/streams.json' => Http::response(['entries' => [[
             'id' => 'vidABC',
             'title' => '最新直播',
             'thumbnails' => [['url' => 'img']],
-        ]),
+        ]]]),
     ]);
 
     $response = $this->getJson('/resources/900')->assertOk();
@@ -61,14 +61,14 @@ it('no longer resolves playlist keywords like 901', function () {
 
 it('ignores the data source thumbnails, which may be WebP or missing', function () {
     Http::fake([
-        '*youtube_channels/latest_update*' => Http::response([
+        '*@jiangyongliu/streams.json' => Http::response(['entries' => [[
             'id' => 'vidABC',
             'title' => '最新直播',
             // 数据源现在只给带 sqp 签名的地址，实际返回 WebP，微信无法显示
             'thumbnails' => [
                 ['url' => 'https://i.ytimg.com/vi/vidABC/hq720.jpg?sqp=-oaymwE&rs=AOn4CL'],
             ],
-        ]),
+        ]]]),
     ]);
 
     $image = $this->getJson('/resources/900')->assertOk()->json('data.image');
@@ -80,13 +80,35 @@ it('ignores the data source thumbnails, which may be WebP or missing', function 
 
 it('still resolves 900 when the data source has no thumbnails at all', function () {
     Http::fake([
-        '*youtube_channels/latest_update*' => Http::response([
+        '*@jiangyongliu/streams.json' => Http::response(['entries' => [[
             'id' => 'vidABC',
             'title' => '最新直播',
-        ]),
+        ]]]),
     ]);
 
     $this->getJson('/resources/900')
         ->assertOk()
         ->assertJsonPath('data.image', ImageHelper::youtubeThumbnail('vidABC'));
+});
+
+it('picks the newest entry by timestamp from streams.json', function () {
+    Http::fake([
+        '*@jiangyongliu/streams.json' => Http::response(['entries' => [
+            ['id' => 'oldVid', 'title' => '旧的', 'timestamp' => 1000],
+            ['id' => 'newVid', 'title' => '最新的', 'timestamp' => 2000],
+        ]]),
+    ]);
+
+    $this->getJson('/resources/900')
+        ->assertOk()
+        ->assertJsonPath('data.vid', 'newVid')
+        ->assertJsonPath('data.title', '最新的');
+});
+
+it('returns not found when streams.json has no entries', function () {
+    Http::fake([
+        '*@jiangyongliu/streams.json' => Http::response(['entries' => []]),
+    ]);
+
+    $this->getJson('/resources/900')->assertNotFound();
 });
