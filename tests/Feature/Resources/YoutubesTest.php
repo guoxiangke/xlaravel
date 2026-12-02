@@ -8,7 +8,7 @@ beforeEach(function () {
     Cache::flush();
 });
 
-it('resolves a youtube watch link to music + video link + two-text guide', function () {
+it('resolves a youtube watch link to music + direct video link', function () {
     $vid = 'lwefPmsaSAQ';
 
     \Madcoda\Youtube\Facades\Youtube::shouldReceive('getVideoInfo')
@@ -33,18 +33,9 @@ it('resolves a youtube watch link to music + video link + two-text guide', funct
     // addition：视频 link 保留
     $video = $result->addition;
     expect($video->type)->toBe('link');
-    expect($video->data['url'])->toContain("tmpshare/{$vid}.mp4");
+    expect($video->data['url'])->toBe("http://app.51chat.net/tmpshare/{$vid}");
     expect($video->statistics['type'])->toBe('video');
 
-    // link 的 addition：第一条文本 = 视频编码，无统计
-    $code = $video->addition;
-    expect($code->type)->toBe('text');
-    expect($code->data['content'])->toBe("tmpshare/{$vid}");
-    expect($code->statistics)->toBe([]);
-
-    // 第二条文本 = 小程序引导，无统计
-    $guide = $code->addition;
-    expect($guide->type)->toBe('text');
-    expect($guide->data['content'])->toContain('真爱聆听');
-    expect($guide->statistics)->toBe([]);
+    // link 后不再附带编码与小程序引导文本
+    expect($video->addition)->toBeNull();
 });

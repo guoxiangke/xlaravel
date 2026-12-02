@@ -3,6 +3,7 @@
 return [
     'r2_share_audio' => env('R2_SHARE_AUDIO', 'https://r2.savefamily.net'),
     'r2_share_video' => env('R2_SHARE_VIDEO', 'https://r2.savefamily.net'),
+    'youtube_share_video' => env('YOUTUBE_SHARE_VIDEO', 'http://app.51chat.net'),
     'resource_all_json_domain' => env('RESOURCE_ALL_JSON_DOMAIN', 'https://febc.blob.core.windows.net/jso/'),
 
     // Additional R2 domains

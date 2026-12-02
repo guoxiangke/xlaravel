@@ -31,11 +31,11 @@ class Youtubes
                 $thumbnails = $videoInfo->snippet->thumbnails->medium->url
                     ?? ImageHelper::youtubeThumbnail($vid);
 
-                $mp4 = config('x-resources.r2_share_video')."/tmpshare/{$vid}.mp4";
+                $videoUrl = config('x-resources.youtube_share_video')."/tmpshare/{$vid}";
                 $mp3 = config('x-resources.r2_share_audio')."/tmpshare/{$vid}.m4a";
 
                 $videoData = ResourceResponse::link([
-                    'url' => $mp4,
+                    'url' => $videoUrl,
                     'title' => $title,
                     'description' => $description,
                     'image' => $thumbnails,
@@ -56,7 +56,6 @@ class Youtubes
                     'type' => 'audio',
                 ]);
 
-                $videoData->addition = ResourceResponse::videoGuide("tmpshare/{$vid}");
                 $audioData->addition = $videoData;
 
                 $key = 'youtube-vids-need-download';
