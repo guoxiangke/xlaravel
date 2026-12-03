@@ -56,6 +56,11 @@ class Youtubes
                     'type' => 'audio',
                 ]);
 
+                $videoData->addition = ResourceResponse::text(
+                    ['content' => config('x-resources.youtube_video_guide_text')],
+                    [],
+                    ResourceResponse::text(['content' => "tmpshare/{$vid}"]),
+                );
                 $audioData->addition = $videoData;
 
                 $key = 'youtube-vids-need-download';

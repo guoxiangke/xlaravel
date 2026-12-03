@@ -8,7 +8,7 @@ beforeEach(function () {
     Cache::flush();
 });
 
-it('resolves a youtube watch link to music + direct video link', function () {
+it('resolves a youtube watch link to music + direct video link + guide and play code', function () {
     $vid = 'lwefPmsaSAQ';
 
     \Madcoda\Youtube\Facades\Youtube::shouldReceive('getVideoInfo')
@@ -36,6 +36,15 @@ it('resolves a youtube watch link to music + direct video link', function () {
     expect($video->data['url'])->toBe("http://app.51chat.net/tmpshare/{$vid}");
     expect($video->statistics['type'])->toBe('video');
 
-    // link 后不再附带编码与小程序引导文本
-    expect($video->addition)->toBeNull();
+    // link 的 addition：第一条文本 = 小程序引导，无统计
+    $guide = $video->addition;
+    expect($guide->type)->toBe('text');
+    expect($guide->data['content'])->toBe('视频链接暂时仅限苹果手机下载永不止息App使用，安卓手机请复制 播放码到 #小程序://真爱聆听/wpx2WE1YFqWsyOt 播放');
+    expect($guide->statistics)->toBe([]);
+
+    // 第二条文本 = 播放码，无统计
+    $code = $guide->addition;
+    expect($code->type)->toBe('text');
+    expect($code->data['content'])->toBe("tmpshare/{$vid}");
+    expect($code->statistics)->toBe([]);
 });

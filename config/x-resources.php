@@ -22,5 +22,6 @@ return [
     'odb_domain' => env('ODB_DOMAIN', 'https://dzxuyknqkmi1e.cloudfront.net'),
 
     // 视频观看引导文案（复制编码到小程序）
+    'youtube_video_guide_text' => env('YOUTUBE_VIDEO_GUIDE_TEXT', '视频链接暂时仅限苹果手机下载 永不止息 APP使用，安卓手机请复制 播放码到 #小程序://真爱聆听/wpx2WE1YFqWsyOt 播放'),
     'video_guide_text' => env('VIDEO_GUIDE_TEXT', '👆观看视频？请复制上面👆的编码到 #小程序://真爱聆听/wpx2WE1YFqWsyOt 中粘贴后点ok'),
 ];
