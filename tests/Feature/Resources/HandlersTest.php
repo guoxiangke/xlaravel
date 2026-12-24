@@ -217,6 +217,24 @@ describe('Zan 赞美诗网', function () {
         expect($result->data['description'])->toBe('《专辑222》 歌手222');
     });
 
+    it('2026-12 改版后的页面：取第一首', function () {
+        $row = fn (int $id, string $title) => "<article class=\"sf-row\" data-id=\"h{$id}\"><div><div class=\"sf-title-line\">"
+            ."<a class=\"sf-title\" href=\"/song/{$id}.html\" title=\"{$title}\">主是<em>活石</em></a></div>"
+            ."<div class=\"sf-meta\"><a href=\"/artist/a.html\">歌手{$id}</a></div></div>"
+            ."<a class=\"sf-album\" title=\"专辑{$id}\" href=\"/album/1.html\">专辑{$id}</a></article>";
+
+        Http::fake([
+            'www.zanmei.ai/*' => Http::response('<div class="sf-list">'.$row(14159, '主乃活石').$row(40977, '第62首 主是活石').'</div>'),
+        ]);
+
+        $result = (new \App\Resources\Handlers\Zan)->resolve('赞美诗歌活石测试');
+
+        expect($result->type)->toBe('music');
+        expect($result->data['url'])->toBe(config('services.zanmei.play_url').'/14159.mp3');
+        expect($result->data['title'])->toBe('主乃活石');
+        expect($result->data['description'])->toBe('《专辑14159》 歌手14159');
+    });
+
     it('returns the not found message when there are no results', function () {
         Http::fake([
             'www.zanmei.ai/*' => Http::response('<div class="empty">找不到相关内容</div>'),

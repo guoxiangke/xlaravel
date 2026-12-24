@@ -41,7 +41,8 @@ return [
 
     'zanmei' => [
         'search_url' => env('ZANMEI_SEARCH_URL', 'https://www.zanmei.ai/search/song'),
-        'play_url' => env('ZANMEI_PLAY_URL', 'https://play.izanmei.net/song/p'),
+        // play.izanmei.net 2026-12 已解析不到；赞美诗网歌曲页自己用 play.izanm.org，数字 id 也能放。
+        'play_url' => env('ZANMEI_PLAY_URL', 'https://play.izanm.org/song/p'),
     ],
 
 ];

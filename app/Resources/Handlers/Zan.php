@@ -47,7 +47,7 @@ class Zan
                         return ResourceResponse::text(['content' => trim($notFound->textContent) ?: '没有找到相关歌曲']);
                     }
 
-                    $song = $this->findMostPopularSong($dom);
+                    $song = $this->findFirstSong($dom) ?? $this->findMostPopularSong($dom);
                     if (! $song) {
                         return null;
                     }
@@ -75,7 +75,37 @@ class Zan
     }
 
     /**
-     * 总人气数值已隐藏，按 .length span 的 width 百分比选出人气最高的歌曲。
+     * 2026-12 赞美诗网改版后的搜索结果：.sf-list 里一首一个 article.sf-row，不再显示人气，
+     * 取第一首（网站按相关度排的）。描述是「《专辑》 歌手」，和旧版一样。
+     *
+     * @return array{id: string, title: string, description: string}|null
+     */
+    protected function findFirstSong(HTMLDocument $dom): ?array
+    {
+        foreach ($dom->querySelectorAll('article.sf-row') as $row) {
+            $link = $row->querySelector('a.sf-title');
+            if (! $link || ! preg_match('/\/song\/(\d+)\.html/', $link->getAttribute('href') ?? '', $idMatch)) {
+                continue;
+            }
+            $title = trim($link->getAttribute('title') ?: $link->textContent);
+            if ($title === '') {
+                continue;
+            }
+            $album = trim($row->querySelector('a.sf-album')?->textContent ?? '');
+            $artist = trim($row->querySelector('.sf-meta a')?->textContent ?? '');
+
+            return [
+                'id' => $idMatch[1],
+                'title' => $title,
+                'description' => trim(($album !== '' ? "《{$album}》" : '').' '.$artist) ?: '来自赞美诗网',
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * 旧版页面（2026-12 改版前）：总人气数值已隐藏，按 .length span 的 width 百分比选出人气最高的歌曲。
      *
      * @return array{id: string, title: string, description: string}|null
      */
