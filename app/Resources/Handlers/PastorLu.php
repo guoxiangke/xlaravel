@@ -68,7 +68,9 @@ class PastorLu
                 ]
             );
 
-            // $videoResponse->addition = ResourceResponse::videoGuide('@pastorpaulqiankunlu618/'.$vid);
+            $appText = "复制本消息到「永不止息」手机App 中允许粘贴打开\n资源地址：ybzx://videos/@pastorpaulqiankunlu618/$vid?f=xla \nApp下载地址： https://app.51chat.net";
+
+            $videoResponse->addition = ResourceResponse::text(['content'=>$appText]);
             $audioResponse->addition = $videoResponse;
 
             return $audioResponse;
