@@ -40,7 +40,6 @@ class PastorLu
             }
 
             $vid = $data['data']['vid'];
-            $data['data']['url'] = config('x-resources.r2_share_video').'/@pastorpaulqiankunlu618/'.$vid.'.mp4';
 
             // Create audio version
             $m4a = config('x-resources.r2_share_audio').'/@pastorpaulqiankunlu618/'.$vid.'.m4a';
@@ -56,6 +55,10 @@ class PastorLu
                 'type' => 'audio',
             ]);
 
+            $appUrl = "https://app.51chat.net/videos/@pastorpaulqiankunlu618/{$vid}?f=xla";
+
+
+            $data['data']['url'] = $appUrl;
             $videoResponse = ResourceResponse::link(
                 $data['data'],
                 [
@@ -65,7 +68,7 @@ class PastorLu
                 ]
             );
 
-            $videoResponse->addition = ResourceResponse::videoGuide('@pastorpaulqiankunlu618/'.$vid);
+            // $videoResponse->addition = ResourceResponse::videoGuide('@pastorpaulqiankunlu618/'.$vid);
             $audioResponse->addition = $videoResponse;
 
             return $audioResponse;
@@ -98,10 +101,13 @@ class PastorLu
 
             $mp4 = config('x-resources.r2_share_video').'/@pastorpaulqiankunlu618/'.$vid.'.mp4';
 
+
+            $description = '卢牧师诗篇灵修365 © 2027';
+
             $videoResponse = ResourceResponse::link([
                 'url' => $mp4,
                 'title' => $title,
-                'description' => '卢牧师带你读新约 © 2026',
+                'description' => $description,
                 'image' => $image,
                 'vid' => $vid,
             ], [
@@ -115,7 +121,7 @@ class PastorLu
             $audioResponse = ResourceResponse::music([
                 'url' => $m4a,
                 'title' => $title,
-                'description' => '卢牧师带你读新约 © 2026',
+                'description' => $description,
                 'image' => $image,
                 'vid' => $vid,
             ], [
@@ -174,7 +180,7 @@ class PastorLu
                     'type' => 'link',
                     'data' => [
                         'title' => $title,
-                        'description' => '卢牧师每日圣经金句 © 2026',
+                        'description' => '卢牧师诗篇灵修365 © 2027',
                         'image' => $image,
                         'vid' => $vid,
                     ],
