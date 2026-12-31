@@ -128,6 +128,13 @@ class LyAudio
             }
         }
 
+        if ($numKeyword === 637) {
+            $replayResponse = $this->getHakkaManna2027ReplayResponse($numKeyword, $code);
+            if ($replayResponse !== null) {
+                return $replayResponse;
+            }
+        }
+
         return $this->getAudioProgram($numKeyword, $code);
     }
 
@@ -159,6 +166,39 @@ class LyAudio
         return ResourceResponse::music([
             'url' => $url,
             'title' => "【{$keyword}】与神同行 ".$target->format('ymd'),
+            'description' => '重播 '.$episode->format('Y-m-d'),
+            'image' => $image,
+        ], [
+            'metric' => class_basename(__CLASS__),
+            'keyword' => $code,
+            'type' => 'audio',
+        ]);
+    }
+
+    /**
+     * 《旷野吗哪（客家语）》2027 全年重播 2026 年同月同日节目；2026 年对应日为周末（无节目）时回退到该周五。
+     */
+    private function getHakkaManna2027ReplayResponse(int $keyword, string $code): ?ResourceResponse
+    {
+        $tz = 'Asia/Shanghai';
+        $today = Carbon::now($tz)->startOfDay();
+
+        if ($today->year !== 2027) {
+            return null;
+        }
+
+        $episode = $today->copy()->subYear();
+        if ($episode->isWeekend()) {
+            $episode = $episode->previous(CarbonInterface::FRIDAY);
+        }
+
+        $alias = $code.$episode->format('ymd');
+        $url = "https://d3ml8yyp1h3hy5.cloudfront.net/ly/audio/{$episode->format('Y')}/{$code}/{$alias}.mp3";
+        $image = "https://txly2.net/images/program_banners/{$code}_prog_banner_sq.png";
+
+        return ResourceResponse::music([
+            'url' => $url,
+            'title' => "【{$keyword}】旷野吗哪（客家语） ".$today->format('ymd'),
             'description' => '重播 '.$episode->format('Y-m-d'),
             'image' => $image,
         ], [

@@ -195,6 +195,44 @@ describe('LyAudio 654 与神同行 replay', function () {
     ]);
 });
 
+describe('LyAudio 637 旷野吗哪（客家语）2027 replay', function () {
+    it('maps 2027 dates to the same date in 2026', function (string $today, string $expectedAlias) {
+        $this->travelTo(\Carbon\Carbon::parse($today, 'Asia/Shanghai'));
+
+        $result = (new \App\Resources\Handlers\LyAudio)->resolve('637');
+
+        expect($result)->toBeInstanceOf(ResourceResponse::class);
+        expect($result->type)->toBe('music');
+        expect($result->data['url'])->toBe(
+            "https://d3ml8yyp1h3hy5.cloudfront.net/ly/audio/2026/hmw/{$expectedAlias}.mp3"
+        );
+    })->with([
+        ['2027-01-01 08:00', 'hmw260101'], // Fri → Thu 2026-01-01
+        ['2027-01-02 08:00', 'hmw260102'], // Sat → Fri 2026-01-02
+        ['2027-01-03 08:00', 'hmw260102'], // Sun → 2026-01-03 周六 → 回退周五
+        ['2027-01-04 08:00', 'hmw260102'], // Mon → 2026-01-04 周日 → 回退周五
+        ['2027-01-05 08:00', 'hmw260105'], // Tue → Mon 2026-01-05
+        ['2027-12-31 08:00', 'hmw261231'], // Fri → Thu 2026-12-31
+    ]);
+
+    it('falls back to the API outside 2027', function () {
+        Http::fake([
+            'x.lydt.work/*' => Http::response(['data' => [[
+                'link' => 'https://x.lydt.work/storage/ly/audio/2026/hmw/hmw261231.mp3',
+                'alias' => 'hmw261231',
+                'program' => ['name' => '旷野吗哪（客家语）'],
+                'description' => 'latest desc',
+            ]]]),
+        ]);
+
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-31 08:00', 'Asia/Shanghai'));
+
+        $result = (new \App\Resources\Handlers\LyAudio)->resolve('637');
+
+        expect($result->data['url'])->toContain('hmw261231.mp3');
+    });
+});
+
 describe('Zan 赞美诗网', function () {
     it('picks the song with the highest popularity width', function () {
         $row = fn (int $id, string $title, string $width) => '<tr><td class="name"><div>'
