@@ -64,14 +64,15 @@ it('resolves keyword 801 to today PastorLu daily message via scrapeChannel', fun
         ->assertJsonPath('statistics.keyword', '801')
         ->assertJsonPath('statistics.type', 'audio')
         ->assertJsonPath('addition.type', 'link')
-        ->assertJsonPath('addition.data.url', $expectedVideo)
-        ->assertJsonPath('addition.statistics.type', 'video')
-        // 视频 link 下挂两条嵌套文本引导（无统计）
+        ->assertJsonPath('addition.data.url', 'https://app.51chat.net/videos/@pastorpaulqiankunlu618/_R0rYaNDdts?f=xla')
+        ->assertJsonPath('addition.statistics.type', 'xla')
         ->assertJsonPath('addition.addition.type', 'text')
-        ->assertJsonPath('addition.addition.data.content', '@pastorpaulqiankunlu618/_R0rYaNDdts')
+        ->assertJsonPath('addition.addition.data.content', fn (string $content) => str_contains($content, 'ybzx://videos/@pastorpaulqiankunlu618/_R0rYaNDdts?f=xla'))
         ->assertJsonMissingPath('addition.addition.statistics')
-        ->assertJsonPath('addition.addition.addition.type', 'text')
-        ->assertJsonMissingPath('addition.addition.addition.statistics');
+        ->assertJsonPath('addition.addition.addition.type', 'link')
+        ->assertJsonPath('addition.addition.addition.data.url', $expectedVideo)
+        ->assertJsonPath('addition.addition.addition.statistics.type', 'video')
+        ->assertJsonMissingPath('addition.addition.addition.addition');
 });
 
 it('falls back to the first video when no title matches today', function () {

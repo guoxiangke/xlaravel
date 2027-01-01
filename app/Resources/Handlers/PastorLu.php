@@ -57,9 +57,20 @@ class PastorLu
 
             $appUrl = "https://app.51chat.net/videos/@pastorpaulqiankunlu618/{$vid}?f=xla";
 
-
             $data['data']['url'] = $appUrl;
             $videoResponse = ResourceResponse::link(
+                $data['data'],
+                [
+                    'metric' => 'PastorLu',
+                    'keyword' => '801',
+                    'type' => 'xla',
+                ]
+            );
+
+            $appText = "复制本消息到「永不止息」手机App 中允许粘贴打开\n资源地址：ybzx://videos/@pastorpaulqiankunlu618/$vid?f=xla \nApp下载地址： https://app.51chat.net";
+
+            $data['data']['url'] = config('x-resources.r2_share_video').'/@pastorpaulqiankunlu618/'.$vid.'.mp4';
+            $mp4Response = ResourceResponse::link(
                 $data['data'],
                 [
                     'metric' => 'PastorLu',
@@ -68,9 +79,7 @@ class PastorLu
                 ]
             );
 
-            $appText = "复制本消息到「永不止息」手机App 中允许粘贴打开\n资源地址：ybzx://videos/@pastorpaulqiankunlu618/$vid?f=xla \nApp下载地址： https://app.51chat.net";
-
-            $videoResponse->addition = ResourceResponse::text(['content'=>$appText]);
+            $videoResponse->addition = ResourceResponse::text(['content' => $appText], [], $mp4Response);
             $audioResponse->addition = $videoResponse;
 
             return $audioResponse;
@@ -102,7 +111,6 @@ class PastorLu
             $image = config('x-resources.images_domain').'/images/2026/09/085d5b0b4b5f15c4b998e61f5d35b4de.jpg';
 
             $mp4 = config('x-resources.r2_share_video').'/@pastorpaulqiankunlu618/'.$vid.'.mp4';
-
 
             $description = '卢牧师诗篇灵修365 © 2027';
 
